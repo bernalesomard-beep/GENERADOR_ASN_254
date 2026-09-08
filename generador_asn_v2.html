@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html class="light" lang="es">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Generador de ASN</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-error": "#ffffff",
+                        "primary-fixed-dim": "#ffb59b",
+                        "on-primary-fixed-variant": "#7c2d0b",
+                        "tertiary-container": "#827261",
+                        "surface-container": "#eeeef0",
+                        "secondary-fixed": "#e5e2df",
+                        "on-tertiary-fixed-variant": "#524436",
+                        "surface": "#f9f9fc",
+                        "primary-fixed": "#ffdbcf",
+                        "on-error-container": "#93000a",
+                        "surface-container-low": "#f3f3f6",
+                        "surface-dim": "#dadadc",
+                        "primary": "#98421f",
+                        "tertiary-fixed": "#f4dfcb",
+                        "primary-container": "#b85934",
+                        "on-primary-container": "#fffbff",
+                        "on-primary": "#ffffff",
+                        "on-secondary-fixed": "#1c1b1a",
+                        "inverse-on-surface": "#f0f0f3",
+                        "secondary": "#605e5c",
+                        "on-tertiary-container": "#fffbff",
+                        "error": "#ba1a1a",
+                        "on-background": "#1a1c1e",
+                        "on-surface": "#1a1c1e",
+                        "surface-variant": "#e2e2e5",
+                        "surface-container-highest": "#e2e2e5",
+                        "on-secondary": "#ffffff",
+                        "inverse-primary": "#ffb59b",
+                        "surface-container-lowest": "#ffffff",
+                        "secondary-container": "#e5e2df",
+                        "outline-variant": "#dcc1b8",
+                        "outline": "#89726b",
+                        "secondary-fixed-dim": "#c9c6c3",
+                        "tertiary-fixed-dim": "#d7c3b0",
+                        "tertiary": "#68594a",
+                        "on-secondary-fixed-variant": "#484745",
+                        "surface-bright": "#f9f9fc",
+                        "error-container": "#ffdad6",
+                        "on-primary-fixed": "#380d00",
+                        "on-tertiary": "#ffffff",
+                        "background": "#f9f9fc",
+                        "surface-container-high": "#e8e8ea",
+                        "on-surface-variant": "#56423c",
+                        "inverse-surface": "#2f3133",
+                        "on-tertiary-fixed": "#241a0e",
+                        "surface-tint": "#9c4421",
+                        "on-secondary-container": "#666462"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter": "24px",
+                        "margin-desktop": "64px",
+                        "section-gap": "80px",
+                        "stack-sm": "8px",
+                        "stack-md": "16px",
+                        "stack-lg": "32px",
+                        "container-max-width": "1280px",
+                        "unit": "8px",
+                        "margin-mobile": "20px"
+                    },
+                    "fontFamily": {
+                        "label-md": ["Hanken Grotesk"],
+                        "headline-lg": ["Manrope"],
+                        "label-sm": ["Hanken Grotesk"],
+                        "headline-lg-mobile": ["Manrope"],
+                        "body-sm": ["Hanken Grotesk"],
+                        "body-lg": ["Hanken Grotesk"],
+                        "body-md": ["Hanken Grotesk"],
+                        "headline-md": ["Manrope"],
+                        "display-lg": ["Manrope"]
+                    },
+                    "fontSize": {
+                        "label-md": ["14px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        
+        .pattern-bg {
+            background-color: theme('colors.surface');
+            background-image: radial-gradient(theme('colors.outline-variant') 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease;
+        }
+        
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 40px rgba(152, 66, 31, 0.08);
+            border-color: theme('colors.outline-variant');
+        }
+
+        .glass-card.drag-over {
+            border-color: theme('colors.primary');
+            box-shadow: 0 10px 40px rgba(152, 66, 31, 0.18);
+        }
+
+        .glass-card.file-ready {
+            border-color: theme('colors.primary');
+        }
+
+        .text-gradient {
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-image: linear-gradient(90deg, theme('colors.on-surface'), theme('colors.primary'));
+            text-shadow: 0px 2px 10px rgba(152, 66, 31, 0.1);
+        }
+
+        .btn-gradient {
+            background: linear-gradient(135deg, theme('colors.surface-variant'), theme('colors.surface-container-high'));
+            transition: all 0.3s ease;
+        }
+        
+        .btn-gradient:not(:disabled):hover {
+            background: linear-gradient(135deg, theme('colors.primary'), theme('colors.primary-container'));
+            color: theme('colors.on-primary');
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(152, 66, 31, 0.2);
+        }
+
+        .btn-gradient.enabled {
+            background: linear-gradient(135deg, theme('colors.primary'), theme('colors.primary-container'));
+            color: theme('colors.on-primary');
+        }
+        
+        .btn-gradient:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .step-dot.done {
+            background: theme('colors.primary');
+            color: theme('colors.on-primary');
+            border-color: transparent;
+        }
+        .step-item.done p.font-label-md,
+        .step-item.done span.font-label-sm {
+            color: theme('colors.primary');
+        }
+
+        #results { display: none; }
+        #results.show { display: block; }
+
+        table.asn-preview th { background: theme('colors.primary'); color: theme('colors.on-primary'); }
+        table.asn-preview tr:nth-child(even) td { background: theme('colors.surface-container-low'); }
+
+        .log-row { display: flex; gap: 10px; align-items: flex-start; }
+        .log-tag {
+            flex: 0 0 auto;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            margin-top: 2px;
+        }
+    </style>
+</head>
+<body class="pattern-bg text-on-surface font-body-md min-h-screen flex flex-col relative">
+<!-- Background Overlay -->
+<div class="absolute inset-0 bg-gradient-to-b from-surface/80 to-surface/95 pointer-events-none -z-10"></div>
+<!-- TopNavBar -->
+<header class="bg-surface/80 backdrop-blur-md shadow-sm sticky full-width top-0 z-50 border-b border-outline-variant/30">
+<div class="flex justify-between items-center px-margin-desktop h-20 w-full max-w-container-max-width mx-auto">
+<div class="font-headline-md text-headline-md font-bold text-primary flex items-center gap-2">
+<span class="material-symbols-outlined">dataset_linked</span>
+                Generador de ASN
+            </div>
+<nav class="hidden md:flex gap-8 h-full">
+<a class="text-primary border-b-2 border-primary font-bold pb-1 flex items-center px-4 h-full scale-98 active:opacity-80 transition-all" href="#">
+                    Herramientas
+                </a>
+<a class="text-secondary font-medium hover:text-primary-container hover:bg-surface-container-low transition-colors flex items-center px-4 h-full scale-98 active:opacity-80 transition-all" href="#">
+                    Historial
+                </a>
+</nav>
+<div class="flex items-center gap-4 text-primary">
+<button aria-label="Settings" class="p-2 rounded-full hover:bg-surface-container-low transition-colors">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<button aria-label="Notifications" class="p-2 rounded-full hover:bg-surface-container-low transition-colors">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button aria-label="Account" class="p-2 rounded-full hover:bg-surface-container-low transition-colors">
+<span class="material-symbols-outlined" data-icon="account_circle">account_circle</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-grow w-full max-w-container-max-width mx-auto px-margin-desktop py-section-gap grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+<!-- Sidebar Process Summary -->
+<aside class="hidden lg:block lg:col-span-3 space-y-stack-lg sticky top-[120px]">
+<div class="glass-card rounded-xl p-stack-md">
+<h3 class="font-headline-md text-[18px] font-bold text-on-surface mb-stack-sm border-b border-outline-variant pb-2">Proceso</h3>
+<ul class="space-y-4 relative before:absolute before:inset-y-0 before:left-[11px] before:w-[2px] before:bg-outline-variant/50">
+<li class="step-item flex items-start gap-3 relative z-10" id="step-lpn">
+<div class="step-dot w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-[12px] mt-0.5 shadow-sm">1</div>
+<div>
+<p class="font-label-md text-primary font-bold">Carga de LPN</p>
+<p class="font-body-sm text-secondary text-[12px]">Formato .xls</p>
+</div>
+</li>
+<li class="step-item flex items-start gap-3 relative z-10 opacity-60" id="step-oc">
+<div class="step-dot w-6 h-6 rounded-full bg-surface-container-highest text-on-surface flex items-center justify-center font-bold text-[12px] mt-0.5 border border-outline-variant">2</div>
+<div>
+<p class="font-label-md text-on-surface">Carga de OC</p>
+<p class="font-body-sm text-secondary text-[12px]">Formato .xls</p>
+</div>
+</li>
+<li class="step-item flex items-start gap-3 relative z-10 opacity-60" id="step-generate">
+<div class="step-dot w-6 h-6 rounded-full bg-surface-container-highest text-on-surface flex items-center justify-center font-bold text-[12px] mt-0.5 border border-outline-variant">3</div>
+<div>
+<p class="font-label-md text-on-surface">Cruce &amp; Generación</p>
+<p class="font-body-sm text-secondary text-[12px]">Procesamiento local</p>
+</div>
+</li>
+</ul>
+</div>
+</aside>
+<div class="lg:col-span-9 w-full space-y-stack-lg">
+<!-- Header Section -->
+<div class="space-y-stack-sm text-center md:text-left">
+<div class="font-label-md text-label-md text-primary tracking-widest font-bold flex items-center justify-center md:justify-start gap-2">
+<span class="w-8 h-[2px] bg-primary rounded-full"></span>
+                LOGÍSTICA · CRUCE DE ARCHIVOS
+            </div>
+<h1 class="font-display-lg text-display-lg text-gradient pb-2">Generador de ASN</h1>
+<p class="font-body-lg text-body-lg text-secondary max-w-[700px] leading-relaxed">
+                Sube el reporte de LPN y la Orden de Compra. La herramienta cruza ambos por código de barras y arma el archivo ASN final, listo para descargar — todo se procesa en tu navegador, ningún archivo se envía a un servidor.
+            </p>
+</div>
+<!-- Progress Stepper (Mobile/Tablet) -->
+<div class="lg:hidden flex items-center justify-between max-w-[400px] mx-auto md:mx-0 my-8">
+<div class="flex flex-col items-center gap-2" id="step-lpn-mobile">
+<div class="step-dot w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold shadow-md">1</div>
+<span class="font-label-sm text-primary">LPN</span>
+</div>
+<div class="h-[2px] flex-grow mx-4 bg-outline-variant/50"></div>
+<div class="flex flex-col items-center gap-2 opacity-60" id="step-oc-mobile">
+<div class="step-dot w-8 h-8 rounded-full bg-surface text-on-surface flex items-center justify-center font-bold border border-outline-variant">2</div>
+<span class="font-label-sm text-on-surface">OC</span>
+</div>
+<div class="h-[2px] flex-grow mx-4 bg-outline-variant/50"></div>
+<div class="flex flex-col items-center gap-2 opacity-60" id="step-generate-mobile">
+<div class="step-dot w-8 h-8 rounded-full bg-surface text-on-surface flex items-center justify-center font-bold border border-outline-variant">3</div>
+<span class="font-label-sm text-on-surface">Generar</span>
+</div>
+</div>
+<!-- Upload Zones Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter mt-stack-lg">
+<!-- Card 1 -->
+<div class="glass-card rounded-xl p-stack-lg flex flex-col gap-stack-md relative group" id="drop-lpn">
+<div class="absolute top-6 right-6 text-tertiary-fixed-dim group-hover:text-primary transition-colors opacity-30 group-hover:opacity-100">
+<span class="material-symbols-outlined text-[48px]">receipt_long</span>
+</div>
+<div class="font-label-sm text-label-sm text-primary tracking-wider font-bold">ARCHIVO 1</div>
+<h3 class="font-headline-md text-headline-md text-on-surface font-bold">Reporte LPN <span class="text-secondary font-medium text-[18px]">(.xls)</span></h3>
+<div class="mt-auto pt-stack-sm z-10">
+<input type="file" id="file-lpn" accept=".xls,.xlsx" class="hidden">
+<button id="btn-lpn" class="bg-on-surface text-surface hover:bg-primary transition-all duration-300 px-6 py-3 rounded-DEFAULT font-label-md text-label-md shadow-[0px_4px_20px_rgba(26,28,30,0.06)] hover:shadow-lg flex items-center gap-2">
+<span class="material-symbols-outlined text-[20px]">upload_file</span>
+                        Elegir archivo
+                    </button>
+<p class="mt-stack-sm font-body-sm text-body-sm text-secondary italic flex items-center gap-1" id="status-lpn">
+<span class="material-symbols-outlined text-[16px]">info</span> Ningún archivo cargado
+                    </p>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="glass-card rounded-xl p-stack-lg flex flex-col gap-stack-md relative group" id="drop-oc">
+<div class="absolute top-6 right-6 text-tertiary-fixed-dim group-hover:text-primary transition-colors opacity-30 group-hover:opacity-100">
+<span class="material-symbols-outlined text-[48px]">shopping_cart_checkout</span>
+</div>
+<div class="font-label-sm text-label-sm text-primary tracking-wider font-bold">ARCHIVO 2</div>
+<h3 class="font-headline-md text-headline-md text-on-surface font-bold">Orden de Compra <span class="text-secondary font-medium text-[18px]">(.xls)</span></h3>
+<div class="mt-auto pt-stack-sm z-10">
+<input type="file" id="file-oc" accept=".xls,.xlsx" class="hidden">
+<button id="btn-oc" class="bg-on-surface text-surface hover:bg-primary transition-all duration-300 px-6 py-3 rounded-DEFAULT font-label-md text-label-md shadow-[0px_4px_20px_rgba(26,28,30,0.06)] hover:shadow-lg flex items-center gap-2">
+<span class="material-symbols-outlined text-[20px]">upload_file</span>
+                        Elegir archivo
+                    </button>
+<p class="mt-stack-sm font-body-sm text-body-sm text-secondary italic flex items-center gap-1" id="status-oc">
+<span class="material-symbols-outlined text-[16px]">info</span> Ningún archivo cargado
+                    </p>
+</div>
+</div>
+</div>
+<!-- Action Section -->
+<div class="mt-stack-lg pt-stack-md flex flex-col sm:flex-row items-center gap-stack-md border-t border-outline-variant/30">
+<button id="generar" class="btn-gradient text-secondary-container-on px-8 py-4 rounded-DEFAULT font-label-md text-label-md flex items-center gap-2 w-full sm:w-auto justify-center" disabled="">
+<span class="material-symbols-outlined">precision_manufacturing</span>
+                Generar archivo ASN
+            </button>
+<span class="font-body-sm text-body-sm text-secondary flex items-center gap-2" id="cta-hint">
+<span class="material-symbols-outlined text-[18px] text-tertiary">hourglass_empty</span>
+                Carga ambos archivos para continuar
+            </span>
+</div>
+
+<!-- Resultados -->
+<div id="results" class="space-y-stack-md">
+<div class="glass-card rounded-xl p-stack-lg" id="log-panel"></div>
+
+<div class="glass-card rounded-xl p-stack-lg overflow-x-auto">
+<h3 class="font-headline-md text-[18px] font-bold text-on-surface mb-stack-sm">Vista previa</h3>
+<div class="overflow-x-auto">
+<table class="asn-preview w-full text-left border-collapse text-[12px]" id="preview-table"></table>
+</div>
+<p class="font-body-sm text-secondary text-[12px] mt-2" id="preview-note"></p>
+</div>
+
+<div class="flex justify-center sm:justify-start">
+<button id="download" class="bg-tertiary text-on-tertiary hover:bg-primary transition-all duration-300 px-8 py-4 rounded-DEFAULT font-label-md text-label-md shadow-lg flex items-center gap-2">
+<span class="material-symbols-outlined">download</span>
+                    Descargar archivo ASN
+                </button>
+</div>
+</div>
+
+<!-- Testimonial / Quote Block -->
+<div class="mt-section-gap glass-card p-stack-lg rounded-xl border-l-4 border-l-primary relative overflow-hidden">
+<span class="material-symbols-outlined absolute -top-4 -left-2 text-[120px] text-primary/10 rotate-180">format_quote</span>
+<div class="relative z-10 pl-6">
+<p class="font-headline-md text-[20px] italic text-on-surface-variant leading-relaxed">
+                    "La automatización del cruce de archivos ASN ha reducido los errores manuales en un 99%, optimizando nuestro flujo de despacho."
+                </p>
+<div class="mt-4 flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center text-primary font-bold">OB</div>
+<div>
+<p class="font-label-md font-bold text-on-surface">Omar Bernales</p>
+<p class="font-body-sm text-secondary">Director de Logística</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="bg-surface-container-highest/80 backdrop-blur-sm mt-section-gap w-full border-t border-outline-variant/30 py-8">
+<div class="max-w-container-max-width mx-auto px-margin-desktop text-center text-secondary font-body-sm">
+<p class="">Mientras el resto busca excusas para detenerse, yo solo veo escalones en su estancamiento; mi avance no es una opción, es una consecuencia inevitable de mi superioridad</p>
+</div>
+</footer>
+
+<script>
+const state = { lpnRows: null, ocRows: null };
+
+// ---------- Lectura de archivos ----------
+function readWorkbook(file){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      try{
+        const data = new Uint8Array(e.target.result);
+        const wb = XLSX.read(data, { type: "array", cellDates: true });
+        resolve(wb);
+      }catch(err){ reject(err); }
+    };
+    reader.onerror = reject;
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+function sheetToObjects(wb){
+  const sheet = wb.Sheets[wb.SheetNames[0]];
+  const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: true, defval: null });
+  if (rows.length < 2) return [];
+  const headers = rows[0].map(h => (h === null ? "" : String(h).trim()));
+  const colIndex = {};
+  headers.forEach((h, i) => { if (h && !(h in colIndex)) colIndex[h] = i; });
+  const out = [];
+  for (let r = 1; r < rows.length; r++){
+    const raw = rows[r];
+    if (!raw || raw.every(v => v === null || v === "")) continue;
+    const obj = {};
+    for (const h in colIndex){ obj[h] = raw[colIndex[h]]; }
+    out.push(obj);
+  }
+  return out;
+}
+
+function excelSerialToDate(n){
+  const utcDays = Math.floor(n - 25569);
+  return new Date(utcDays * 86400 * 1000);
+}
+function toDate(value){
+  if (value instanceof Date) return value;
+  if (typeof value === "number") return excelSerialToDate(value);
+  if (typeof value === "string" && value.trim() !== "") {
+    const d = new Date(value);
+    if (!isNaN(d)) return d;
+  }
+  return null;
+}
+function parseFechaExpira(value){
+  if (value === null || value === undefined || value === "") return null;
+  const s = String(Math.trunc(Number(value)));
+  if (s.length < 8) return null;
+  const y = Number(s.slice(0,4)), m = Number(s.slice(4,6)), d = Number(s.slice(6,8));
+  return new Date(Date.UTC(y, m - 1, d));
+}
+function pad15(value){ return String(Math.trunc(Number(value))).padStart(15, "0"); }
+
+// ---------- Lógica de cruce ----------
+function construirFilas(lpnRows, ocRows, log){
+  const filas = [];
+  ocRows.forEach((oc, ocIdx) => {
+    const codOC = String(oc["Cod. O/C:"] ?? "").trim();
+    const tipoServicio = String(oc["Tipo servicio:"] ?? "").trim().toLowerCase();
+    const fechaEmision = toDate(oc["Fecha emision:"]);
+    const codSKU = oc["Cod. SKU:"];
+    const codBarra = Number(oc["Cod. barra"]);
+
+    if (!tipoServicio.includes("central")){
+      log("warn", `Línea O/C #${ocIdx+1}: Tipo servicio "${oc["Tipo servicio:"]}" no es "Centralizado" — se omite (no se conoce la regla de Cód. tienda para este caso).`);
+      return;
+    }
+    const codTienda = 9990;
+
+    const coincidencias = lpnRows.filter(l => Number(l["Reference Number"]) === codBarra);
+    if (coincidencias.length === 0){
+      log("warn", `Línea O/C #${ocIdx+1} (Cod. barra ${codBarra}): sin coincidencias en el reporte LPN.`);
+    }
+
+    coincidencias.forEach(lpn => {
+      const pedidoSAP = String(lpn["Pedido_SAP"] ?? "").trim();
+      const numASN = pedidoSAP.includes("-") ? pedidoSAP.split("-").pop() : pedidoSAP;
+
+      filas.push({
+        A: codOC, B: numASN, C: fechaEmision, D: pad15(lpn["LPN"]), E: codTienda,
+        F: Number(codSKU), G: String(lpn["LOTE_CLI"] ?? "").trim(), H: parseFechaExpira(lpn["FECHA_EXPIRA"]),
+        I: Number(lpn["CANTIDAD_PEDIDA"]), J: Number(lpn["Reference Number"]), K: 0, L: pedidoSAP,
+        M: null, N: null, O: null,
+      });
+    });
+  });
+  return filas;
+}
+
+// ---------- Construcción del xlsx de salida ----------
+const HEADERS = [
+  "Código O/C", "Núm. ASN", "Fecha emisión", "Núm. bulto", "Cód. tienda",
+  "SKU", "Cód. lote", "Fecha vencimiento", "Núm. Cantidad", "EAN13",
+  "Factor cont.", "Documento de referencia", "Documento de referencia #2",
+  "Documento de referencia #3", "Observacion",
+];
+const COL_WIDTHS = [11, 9.66, 10.55, 16.11, 10.66, 8.78, 12.89, 12.44, 8.55, 16.66, 11, 13.44, 25, 11.44, 11.44];
+const KEYS = ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O"];
+const DATE_FMT = "yyyy-mm-dd;@";
+
+async function construirWorkbook(filas){
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet("Hoja2");
+  ws.columns = COL_WIDTHS.map(w => ({ width: w }));
+
+  const headerRow = ws.getRow(1);
+  HEADERS.forEach((h, i) => { headerRow.getCell(i+1).value = h; });
+  headerRow.height = 28.8;
+  headerRow.eachCell(cell => {
+    cell.font = { name: "Calibri", bold: true, size: 11, color: { argb: "FF000000" } };
+    cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFBF9000" } };
+  });
+
+  filas.forEach((fila, idx) => {
+    const row = ws.getRow(idx + 2);
+    KEYS.forEach((k, i) => {
+      const cell = row.getCell(i + 1);
+      cell.value = fila[k];
+      cell.font = { name: "Century Gothic", size: 11 };
+      if (k === "A") cell.numFmt = "@";
+      if (k === "C" || k === "H") cell.numFmt = DATE_FMT;
+      if (k === "J") cell.numFmt = "0";
+    });
+  });
+
+  return wb;
+}
+
+async function descargarWorkbook(wb, nombre){
+  const buffer = await wb.xlsx.writeBuffer();
+  const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = nombre;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ---------- Wiring de UI ----------
+function markStepDone(id){
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.remove("opacity-60");
+  el.classList.add("done");
+  const dot = el.querySelector(".step-dot");
+  if (dot){
+    dot.classList.add("done");
+    dot.innerHTML = '<span class="material-symbols-outlined text-[16px]">check</span>';
+  }
+}
+
+function wireUpload(dropId, btnId, inputId, statusId, stepId, stepMobileId, onLoaded){
+  const drop = document.getElementById(dropId);
+  const btn = document.getElementById(btnId);
+  const input = document.getElementById(inputId);
+  const status = document.getElementById(statusId);
+
+  btn.addEventListener("click", () => input.click());
+  input.addEventListener("change", () => { if (input.files[0]) handleFile(input.files[0]); });
+
+  ["dragenter","dragover"].forEach(evt =>
+    drop.addEventListener(evt, e => { e.preventDefault(); drop.classList.add("drag-over"); }));
+  ["dragleave","drop"].forEach(evt =>
+    drop.addEventListener(evt, e => { e.preventDefault(); drop.classList.remove("drag-over"); }));
+  drop.addEventListener("drop", e => { if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+
+  async function handleFile(file){
+    status.innerHTML = `<span class="material-symbols-outlined text-[16px]">hourglass_top</span> Leyendo ${file.name}…`;
+    try{
+      const wb = await readWorkbook(file);
+      const objects = sheetToObjects(wb);
+      status.classList.remove("italic", "text-secondary");
+      status.classList.add("text-primary", "font-semibold", "not-italic");
+      status.innerHTML = `<span class="material-symbols-outlined text-[16px]">check_circle</span> ${file.name} (${objects.length} filas)`;
+      drop.classList.add("file-ready");
+      markStepDone(stepId);
+      if (stepMobileId) markStepDone(stepMobileId);
+      onLoaded(objects);
+      checkReady();
+    }catch(err){
+      status.classList.add("text-error");
+      status.innerHTML = `<span class="material-symbols-outlined text-[16px]">error</span> Error al leer el archivo: ${err.message}`;
+    }
+  }
+}
+
+wireUpload("drop-lpn", "btn-lpn", "file-lpn", "status-lpn", "step-lpn", "step-lpn-mobile", rows => { state.lpnRows = rows; });
+wireUpload("drop-oc", "btn-oc", "file-oc", "status-oc", "step-oc", "step-oc-mobile", rows => { state.ocRows = rows; });
+
+const generarBtn = document.getElementById("generar");
+const ctaHint = document.getElementById("cta-hint");
+function checkReady(){
+  const ready = state.lpnRows && state.ocRows;
+  generarBtn.disabled = !ready;
+  generarBtn.classList.toggle("enabled", ready);
+  ctaHint.innerHTML = ready
+    ? '<span class="material-symbols-outlined text-[18px] text-primary">check_circle</span> Listo para generar'
+    : '<span class="material-symbols-outlined text-[18px] text-tertiary">hourglass_empty</span> Carga ambos archivos para continuar';
+}
+
+function logHTML(tag, msg){
+  const styles = {
+    info: "bg-surface-container-high text-secondary",
+    warn: "bg-error-container text-on-error-container",
+    done: "bg-primary-fixed text-on-primary-fixed-variant",
+  };
+  return `<div class="log-row"><span class="log-tag ${styles[tag] || styles.info}">${tag}</span><span class="font-body-sm text-body-sm text-on-surface">${msg}</span></div>`;
+}
+
+document.getElementById("generar").addEventListener("click", async () => {
+  const logPanel = document.getElementById("log-panel");
+  const previewTable = document.getElementById("preview-table");
+  const previewNote = document.getElementById("preview-note");
+  const results = document.getElementById("results");
+  const downloadBtn = document.getElementById("download");
+
+  logPanel.innerHTML = "";
+  previewTable.innerHTML = "";
+  previewNote.textContent = "";
+  results.classList.remove("show");
+
+  const logEntries = [];
+  const filas = construirFilas(state.lpnRows, state.ocRows, (tag, msg) => logEntries.push({tag, msg}));
+
+  if (filas.length === 0){
+    logEntries.push({tag: "warn", msg: "No se generó ninguna fila. Revisa que los códigos de barra coincidan entre ambos archivos."});
+  } else {
+    logEntries.push({tag: "done", msg: `${filas.length} fila(s) generada(s) correctamente.`});
+  }
+  logPanel.innerHTML = logEntries.map(e => logHTML(e.tag, e.msg)).join("");
+  results.classList.add("show");
+
+  if (filas.length === 0){
+    downloadBtn.style.display = "none";
+    return;
+  }
+  downloadBtn.style.display = "flex";
+
+  const thead = "<thead><tr>" + HEADERS.map(h=>`<th class="px-3 py-2 font-semibold whitespace-nowrap">${h}</th>`).join("") + "</tr></thead>";
+  const bodyRows = filas.slice(0, 8).map(f => {
+    return "<tr>" + KEYS.map(k => {
+      let v = f[k];
+      if (v instanceof Date) v = v.toISOString().slice(0,10);
+      return `<td class="px-3 py-2 border-b border-outline-variant/40 whitespace-nowrap">${v ?? ""}</td>`;
+    }).join("") + "</tr>";
+  }).join("");
+  previewTable.innerHTML = thead + "<tbody>" + bodyRows + "</tbody>";
+  if (filas.length > 8){
+    previewNote.textContent = `Mostrando 8 de ${filas.length} filas. El archivo descargado incluye todas.`;
+  }
+
+  const wb = await construirWorkbook(filas);
+  const fecha = new Date().toISOString().slice(0,10);
+  const nombreArchivo = `KP_FORMATO_ASN_${fecha}.xlsx`;
+  downloadBtn.onclick = () => descargarWorkbook(wb, nombreArchivo);
+
+  markStepDone("step-generate");
+  markStepDone("step-generate-mobile");
+});
+</script>
+
+</body></html>
