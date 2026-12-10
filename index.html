@@ -4,377 +4,273 @@
 <meta charset="utf-8">
 <meta content="width=device-width, initial-scale=1.0" name="viewport">
 <title>Generador de ASN</title>
+<style>
+@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #f1f5f9; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+.material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+.tipo-btn{background:#fff;border-color:#c6c6cd;color:#191c1e}.tipo-btn.activo{background:#131b2e;border-color:#131b2e;color:#fff}
+</style>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "inverse-primary": "#bec6e0",
+          "on-primary-fixed-variant": "#3f465c",
+          "tertiary": "#000000",
+          "primary": "#000000",
+          "error": "#ba1a1a",
+          "surface-container-highest": "#e0e3e5",
+          "on-surface-variant": "#45464d",
+          "primary-container": "#131b2e",
+          "on-tertiary-fixed-variant": "#3a485c",
+          "outline-variant": "#c6c6cd",
+          "inverse-surface": "#2d3133",
+          "on-secondary-container": "#57657a",
+          "secondary": "#515f74",
+          "surface-variant": "#e0e3e5",
+          "inverse-on-surface": "#eff1f3",
+          "surface-container-lowest": "#ffffff",
+          "on-error-container": "#93000a",
+          "surface-container": "#eceef0",
+          "on-secondary-fixed": "#0d1c2e",
+          "surface-container-low": "#f2f4f6",
+          "tertiary-container": "#0d1c2f",
+          "on-primary": "#ffffff",
+          "on-tertiary-fixed": "#0d1c2f",
+          "outline": "#76777d",
+          "surface": "#f7f9fb",
+          "on-secondary-fixed-variant": "#3a485b",
+          "surface-dim": "#d8dadc",
+          "error-container": "#ffdad6",
+          "on-primary-container": "#7c839b",
+          "tertiary-fixed": "#d5e3fd",
+          "surface-tint": "#565e74",
+          "on-surface": "#191c1e",
+          "primary-fixed-dim": "#bec6e0",
+          "on-secondary": "#ffffff",
+          "surface-bright": "#f7f9fb",
+          "secondary-container": "#d5e3fc",
+          "surface-container-high": "#e6e8ea",
+          "tertiary-fixed-dim": "#b9c7e0",
+          "secondary-fixed-dim": "#b9c7df",
+          "primary-fixed": "#dae2fd",
+          "on-tertiary-container": "#76859b",
+          "on-tertiary": "#ffffff",
+          "background": "#f7f9fb",
+          "on-error": "#ffffff",
+          "secondary-fixed": "#d5e3fc",
+          "on-primary-fixed": "#131b2e",
+          "on-background": "#191c1e"
+        },
+        "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+        "fontFamily": {
+          "body": ["Inter", "sans-serif"],
+          "body-md": ["Inter", "sans-serif"],
+          "body-lg": ["Inter", "sans-serif"],
+          "label-md": ["Inter", "sans-serif"],
+          "headline": ["Hanken Grotesk", "sans-serif"],
+          "headline-md": ["Hanken Grotesk", "sans-serif"],
+          "data-mono": ["JetBrains Mono", "monospace"]
+        }
+      }
+    }
+  }
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
-<script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    "colors": {
-                    "inverse-primary": "#bec6e0",
-                    "on-primary-fixed-variant": "#3f465c",
-                    "tertiary": "#000000",
-                    "primary": "#000000",
-                    "error": "#ba1a1a",
-                    "surface-container-highest": "#e0e3e5",
-                    "on-surface-variant": "#45464d",
-                    "primary-container": "#131b2e",
-                    "on-tertiary-fixed-variant": "#3a485c",
-                    "outline-variant": "#c6c6cd",
-                    "inverse-surface": "#2d3133",
-                    "on-secondary-container": "#57657a",
-                    "secondary": "#515f74",
-                    "surface-variant": "#e0e3e5",
-                    "inverse-on-surface": "#eff1f3",
-                    "surface-container-lowest": "#ffffff",
-                    "on-error-container": "#93000a",
-                    "surface-container": "#eceef0",
-                    "on-secondary-fixed": "#0d1c2e",
-                    "surface-container-low": "#f2f4f6",
-                    "tertiary-container": "#0d1c2f",
-                    "on-primary": "#ffffff",
-                    "on-tertiary-fixed": "#0d1c2f",
-                    "outline": "#76777d",
-                    "surface": "#f7f9fb",
-                    "on-secondary-fixed-variant": "#3a485b",
-                    "surface-dim": "#d8dadc",
-                    "error-container": "#ffdad6",
-                    "on-primary-container": "#7c839b",
-                    "tertiary-fixed": "#d5e3fd",
-                    "surface-tint": "#565e74",
-                    "on-surface": "#191c1e",
-                    "primary-fixed-dim": "#bec6e0",
-                    "on-secondary": "#ffffff",
-                    "surface-bright": "#f7f9fb",
-                    "secondary-container": "#d5e3fc",
-                    "surface-container-high": "#e6e8ea",
-                    "tertiary-fixed-dim": "#b9c7e0",
-                    "secondary-fixed-dim": "#b9c7df",
-                    "primary-fixed": "#dae2fd",
-                    "on-tertiary-container": "#76859b",
-                    "on-tertiary": "#ffffff",
-                    "background": "#f7f9fb",
-                    "on-error": "#ffffff",
-                    "secondary-fixed": "#d5e3fc",
-                    "on-primary-fixed": "#131b2e",
-                    "on-background": "#191c1e"
-                },
-                    "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
-                    "spacing": {
-                        "gutter": "24px",
-                        "margin-desktop": "64px",
-                        "section-gap": "80px",
-                        "stack-sm": "8px",
-                        "stack-md": "16px",
-                        "stack-lg": "32px",
-                        "container-max-width": "1280px",
-                        "unit": "8px",
-                        "margin-mobile": "20px"
-                    },
-                    "fontFamily": {
-                        "label-md": ["Inter"],
-                        "label-sm": ["Inter"],
-                        "body-sm": ["Inter"],
-                        "body-md": ["Inter"],
-                        "body-lg": ["Inter"],
-                        "headline-lg": ["Hanken Grotesk"],
-                        "headline-lg-mobile": ["Hanken Grotesk"],
-                        "headline-md": ["Hanken Grotesk"],
-                        "display-lg": ["Hanken Grotesk"],
-                        "data-mono": ["JetBrains Mono"]
-                    },
-                    "fontSize": {
-                        "label-md": ["14px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
-                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
-                        "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
-                        "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
-                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
-                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
-                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
-                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
-                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800" }]
-                    }
-                }
-            }
-        }
-    </script>
-<style>
-        .material-symbols-outlined {
-            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-        }
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #f1f5f9; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-
-        .pattern-bg { background-color: #f7f9fb; }
-
-        .glass-card {
-            background: #ffffff;
-            border: 1px solid #c6c6cd;
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-            transition: box-shadow 0.2s ease, border-color 0.2s ease;
-        }
-        .glass-card:hover {
-            box-shadow: 0 4px 12px rgba(19, 27, 46, 0.08);
-            border-color: #76777d;
-        }
-        .glass-card.drag-over {
-            border-color: #000000;
-            box-shadow: 0 4px 16px rgba(19, 27, 46, 0.15);
-        }
-        .glass-card.file-ready { border-color: #000000; }
-
-        .text-gradient { color: #191c1e; }
-
-        .btn-gradient {
-            background: #e0e3e5;
-            color: #45464d;
-            transition: all 0.2s ease;
-        }
-        .btn-gradient:not(:disabled):hover {
-            background: #131b2e;
-            color: #ffffff;
-        }
-        .btn-gradient.enabled {
-            background: #000000;
-            color: #ffffff;
-        }
-        .btn-gradient:disabled {
-            opacity: 0.7;
-            cursor: not-allowed;
-        }
-
-        .step-dot.done {
-            background: #000000;
-            color: #ffffff;
-            border-color: transparent;
-        }
-        .step-item.done p.font-label-md,
-        .step-item.done span.font-label-sm {
-            color: #000000;
-        }
-
-        #results { display: none; }
-        #results.show { display: block; }
-
-        table.asn-preview th {
-            background: #f2f4f6;
-            color: #45464d;
-            font-family: 'Hanken Grotesk', sans-serif;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            border-bottom: 1px solid #c6c6cd;
-        }
-        table.asn-preview tr:nth-child(even) td { background: #f2f4f6; }
-
-        .log-row { display: flex; gap: 10px; align-items: flex-start; }
-        .log-tag {
-            flex: 0 0 auto;
-            font-size: 10px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: .04em;
-            padding: 2px 8px;
-            border-radius: 9999px;
-            margin-top: 2px;
-        }
-    </style>
 </head>
-<body class="pattern-bg text-on-surface font-body-md min-h-screen flex flex-col relative">
-<!-- Background Overlay -->
-<div class="absolute inset-0 bg-gradient-to-b from-surface/80 to-surface/95 pointer-events-none -z-10"></div>
-<!-- TopNavBar -->
-<header class="bg-surface sticky top-0 z-50 border-b border-outline-variant">
-<div class="flex justify-between items-center px-margin-desktop h-20 w-full max-w-container-max-width mx-auto">
-<div class="font-headline-md text-headline-md font-bold text-primary flex items-center gap-2">
-<span class="material-symbols-outlined">dataset_linked</span>
-                Generador de ASN
+<body class="bg-surface font-body text-on-surface antialiased">
+<div>
+<main class="relative bg-surface min-h-screen px-12 py-10">
+<div class="flex flex-col w-full max-w-5xl mx-auto space-y-10 pb-16">
+
+  <!-- Encabezado -->
+  <div class="flex flex-col space-y-3 border-b border-outline-variant pb-8">
+    <div class="flex items-center space-x-2 text-tertiary font-label-md tracking-widest uppercase">
+      <span class="material-symbols-outlined text-[16px]">dataset_linked</span>
+      <span>Proceso Automatizado ASN — Cuenta 254</span>
+    </div>
+    <h1 class="font-headline text-4xl font-semibold text-on-surface tracking-tight">Generador de ASN</h1>
+    <p class="font-body text-base text-on-surface-variant max-w-2xl leading-relaxed">
+      Elija el tipo de ASN, suba el Detalle y la Orden de Compra. La herramienta cruza ambos por código de barras (EAN) y arma el archivo ASN final. Todo se procesa en su navegador; ningún archivo se envía a un servidor.
+    </p>
+  </div>
+
+  <!-- Pestañas -->
+  <nav class="flex flex-wrap gap-1 border-b border-outline-variant" id="main-tabs">
+    <button class="px-5 py-3 -mb-px text-sm font-label-md border-b-2 border-primary text-on-surface font-semibold flex items-center gap-2" type="button"><span class="material-symbols-outlined text-[18px]">dataset_linked</span>Generación de ASN</button>
+  </nav>
+
+  <!-- 01 Carga -->
+  <section class="flex flex-col space-y-4">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-8 h-8 rounded-full bg-primary-container text-white border border-primary-container flex items-center justify-center font-label-md font-bold">01</div>
+        <h2 class="font-headline text-2xl font-medium text-on-surface">Carga de Archivos</h2>
+      </div>
+      <span class="font-label-md text-outline tracking-wider uppercase text-xs">Detalle + Orden de Compra</span>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3 bg-surface-container-lowest border border-outline-variant rounded-xl px-5 py-4 shadow-sm">
+      <span class="font-label-md text-xs uppercase tracking-widest font-semibold text-on-surface-variant">Tipo de ASN</span>
+      <div class="flex gap-2" id="tipo-selector">
+        <button type="button" data-tipo="centralizado" class="tipo-btn px-4 py-2 rounded-lg border text-sm font-label-md font-semibold">Centralizado</button>
+        <button type="button" data-tipo="consolidado" class="tipo-btn px-4 py-2 rounded-lg border text-sm font-label-md font-semibold">Consolidado</button>
+      </div>
+      <span class="font-body text-xs text-on-surface-variant" id="tipo-desc"></span>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+      <!-- LPN -->
+      <div class="relative group cursor-pointer transition-all duration-300 bg-surface-container-lowest hover:bg-surface-container-low border border-outline-variant hover:border-primary rounded-xl p-8 flex flex-col items-center justify-center text-center shadow-sm" id="drop-lpn">
+        <div class="w-14 h-14 rounded-xl bg-secondary-container border border-outline-variant flex items-center justify-center mb-4 text-on-secondary-container group-hover:scale-110 transition-transform duration-300 shadow-sm">
+          <span class="material-symbols-outlined text-[28px]">receipt_long</span>
+        </div>
+        <h3 class="font-headline text-lg text-on-surface mb-2 font-medium">Detalle (XLS, XLSX)</h3>
+        <p class="font-body text-xs text-on-surface-variant max-w-sm mb-4 leading-relaxed">
+          Arrastre el Detalle del pedido o haga clic para explorar.
+        </p>
+        <button class="px-5 py-2.5 bg-surface-container-highest text-on-surface border border-outline-variant rounded-lg font-label-md hover:bg-primary hover:text-on-primary hover:border-primary transition-all shadow-sm" type="button">
+          Seleccionar Archivo
+        </button>
+        <input accept=".xls,.xlsx" class="absolute inset-0 opacity-0 cursor-pointer" id="file-lpn" type="file">
+        <div class="hidden absolute inset-0 bg-surface-container-lowest rounded-xl p-6 flex items-center justify-between border border-tertiary/40" id="success-lpn">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-tertiary-container/20 border border-tertiary/30 text-tertiary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]">description</span>
             </div>
-<nav class="hidden md:flex gap-8 h-full">
-<a class="text-primary border-b-2 border-primary font-bold pb-1 flex items-center px-4 h-full scale-98 active:opacity-80 transition-all" href="#">
-                    Herramientas
-                </a>
-<a class="text-secondary font-medium hover:text-primary-container hover:bg-surface-container-low transition-colors flex items-center px-4 h-full scale-98 active:opacity-80 transition-all" href="#">
-                    Historial
-                </a>
-</nav>
-<div class="flex items-center gap-4 text-primary">
-<button aria-label="Settings" class="p-2 rounded-full hover:bg-surface-container-low transition-colors">
-<span class="material-symbols-outlined" data-icon="settings">settings</span>
-</button>
-<button aria-label="Notifications" class="p-2 rounded-full hover:bg-surface-container-low transition-colors">
-<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
-</button>
-<button aria-label="Account" class="p-2 rounded-full hover:bg-surface-container-low transition-colors">
-<span class="material-symbols-outlined" data-icon="account_circle">account_circle</span>
-</button>
-</div>
-</div>
-</header>
-<!-- Main Content -->
-<main class="flex-grow w-full max-w-container-max-width mx-auto px-margin-desktop py-section-gap grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
-<!-- Sidebar Process Summary -->
-<aside class="hidden lg:block lg:col-span-3 space-y-stack-lg sticky top-[120px]">
-<div class="glass-card rounded-xl p-stack-md">
-<h3 class="font-headline-md text-[18px] font-bold text-on-surface mb-stack-sm border-b border-outline-variant pb-2">Proceso</h3>
-<ul class="space-y-4 relative before:absolute before:inset-y-0 before:left-[11px] before:w-[2px] before:bg-outline-variant/50">
-<li class="step-item flex items-start gap-3 relative z-10" id="step-lpn">
-<div class="step-dot w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-[12px] mt-0.5 shadow-sm">1</div>
-<div>
-<p class="font-label-md text-primary font-bold">Carga de LPN</p>
-<p class="font-body-sm text-secondary text-[12px]">Formato .xls</p>
-</div>
-</li>
-<li class="step-item flex items-start gap-3 relative z-10 opacity-60" id="step-oc">
-<div class="step-dot w-6 h-6 rounded-full bg-surface-container-highest text-on-surface flex items-center justify-center font-bold text-[12px] mt-0.5 border border-outline-variant">2</div>
-<div>
-<p class="font-label-md text-on-surface">Carga de OC</p>
-<p class="font-body-sm text-secondary text-[12px]">Formato .xls</p>
-</div>
-</li>
-<li class="step-item flex items-start gap-3 relative z-10 opacity-60" id="step-generate">
-<div class="step-dot w-6 h-6 rounded-full bg-surface-container-highest text-on-surface flex items-center justify-center font-bold text-[12px] mt-0.5 border border-outline-variant">3</div>
-<div>
-<p class="font-label-md text-on-surface">Cruce &amp; Generación</p>
-<p class="font-body-sm text-secondary text-[12px]">Procesamiento local</p>
-</div>
-</li>
-</ul>
-</div>
-</aside>
-<div class="lg:col-span-9 w-full space-y-stack-lg">
-<!-- Header Section -->
-<div class="space-y-stack-sm text-center md:text-left">
-<div class="font-label-md text-label-md text-primary tracking-widest font-bold flex items-center justify-center md:justify-start gap-2">
-<span class="w-8 h-[2px] bg-primary rounded-full"></span>
-                LOGÍSTICA · CRUCE DE ARCHIVOS
+            <div class="text-left">
+              <h4 class="font-headline text-sm text-on-surface font-medium" id="name-lpn">archivo.xls</h4>
+              <p class="font-body text-[10px] text-on-surface-variant" id="meta-lpn">— • Validado</p>
             </div>
-<h1 class="font-display-lg text-display-lg text-gradient pb-2">Generador de ASN</h1>
-<p class="font-body-lg text-body-lg text-secondary max-w-[700px] leading-relaxed">
-                Sube el reporte de LPN y la Orden de Compra. La herramienta cruza ambos por código de barras y arma el archivo ASN final, listo para descargar — todo se procesa en tu navegador, ningún archivo se envía a un servidor.
-            </p>
-</div>
-<!-- Progress Stepper (Mobile/Tablet) -->
-<div class="lg:hidden flex items-center justify-between max-w-[400px] mx-auto md:mx-0 my-8">
-<div class="flex flex-col items-center gap-2" id="step-lpn-mobile">
-<div class="step-dot w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold shadow-md">1</div>
-<span class="font-label-sm text-primary">LPN</span>
-</div>
-<div class="h-[2px] flex-grow mx-4 bg-outline-variant/50"></div>
-<div class="flex flex-col items-center gap-2 opacity-60" id="step-oc-mobile">
-<div class="step-dot w-8 h-8 rounded-full bg-surface text-on-surface flex items-center justify-center font-bold border border-outline-variant">2</div>
-<span class="font-label-sm text-on-surface">OC</span>
-</div>
-<div class="h-[2px] flex-grow mx-4 bg-outline-variant/50"></div>
-<div class="flex flex-col items-center gap-2 opacity-60" id="step-generate-mobile">
-<div class="step-dot w-8 h-8 rounded-full bg-surface text-on-surface flex items-center justify-center font-bold border border-outline-variant">3</div>
-<span class="font-label-sm text-on-surface">Generar</span>
-</div>
-</div>
-<!-- Upload Zones Grid -->
-<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter mt-stack-lg">
-<!-- Card 1 -->
-<div class="glass-card rounded-xl p-stack-lg flex flex-col gap-stack-md relative group" id="drop-lpn">
-<div class="absolute top-6 right-6 text-tertiary-fixed-dim group-hover:text-primary transition-colors opacity-30 group-hover:opacity-100">
-<span class="material-symbols-outlined text-[48px]">receipt_long</span>
-</div>
-<div class="font-label-sm text-label-sm text-primary tracking-wider font-bold">ARCHIVO 1</div>
-<h3 class="font-headline-md text-headline-md text-on-surface font-bold">Reporte LPN <span class="text-secondary font-medium text-[18px]">(.xls)</span></h3>
-<div class="mt-auto pt-stack-sm z-10">
-<input type="file" id="file-lpn" accept=".xls,.xlsx" class="hidden">
-<button id="btn-lpn" class="bg-primary text-on-primary hover:bg-primary-container transition-all duration-300 px-6 py-3 rounded-lg font-label-md text-label-md shadow-sm hover:shadow-md flex items-center gap-2">
-<span class="material-symbols-outlined text-[20px]">upload_file</span>
-                        Elegir archivo
-                    </button>
-<p class="mt-stack-sm font-body-sm text-body-sm text-secondary italic flex items-center gap-1" id="status-lpn">
-<span class="material-symbols-outlined text-[16px]">info</span> Ningún archivo cargado
-                    </p>
-</div>
-</div>
-<!-- Card 2 -->
-<div class="glass-card rounded-xl p-stack-lg flex flex-col gap-stack-md relative group" id="drop-oc">
-<div class="absolute top-6 right-6 text-tertiary-fixed-dim group-hover:text-primary transition-colors opacity-30 group-hover:opacity-100">
-<span class="material-symbols-outlined text-[48px]">shopping_cart_checkout</span>
-</div>
-<div class="font-label-sm text-label-sm text-primary tracking-wider font-bold">ARCHIVO 2</div>
-<h3 class="font-headline-md text-headline-md text-on-surface font-bold">Orden de Compra <span class="text-secondary font-medium text-[18px]">(.xls)</span></h3>
-<div class="mt-auto pt-stack-sm z-10">
-<input type="file" id="file-oc" accept=".xls,.xlsx" class="hidden">
-<button id="btn-oc" class="bg-primary text-on-primary hover:bg-primary-container transition-all duration-300 px-6 py-3 rounded-lg font-label-md text-label-md shadow-sm hover:shadow-md flex items-center gap-2">
-<span class="material-symbols-outlined text-[20px]">upload_file</span>
-                        Elegir archivo
-                    </button>
-<p class="mt-stack-sm font-body-sm text-body-sm text-secondary italic flex items-center gap-1" id="status-oc">
-<span class="material-symbols-outlined text-[16px]">info</span> Ningún archivo cargado
-                    </p>
-</div>
-</div>
-</div>
-<!-- Action Section -->
-<div class="mt-stack-lg pt-stack-md flex flex-col sm:flex-row items-center gap-stack-md border-t border-outline-variant">
-<button id="generar" class="btn-gradient px-8 py-4 rounded-lg font-label-md text-label-md flex items-center gap-2 w-full sm:w-auto justify-center" disabled="">
-<span class="material-symbols-outlined">precision_manufacturing</span>
-                Generar archivo ASN
-            </button>
-<span class="font-body-sm text-body-sm text-secondary flex items-center gap-2" id="cta-hint">
-<span class="material-symbols-outlined text-[18px] text-tertiary">hourglass_empty</span>
-                Carga ambos archivos para continuar
-            </span>
-</div>
+          </div>
+          <button class="p-1 text-on-surface-variant hover:text-error rounded-full transition-colors" id="remove-lpn" type="button">
+            <span class="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+      </div>
 
-<!-- Resultados -->
-<div id="results" class="space-y-stack-md">
-<div class="glass-card rounded-xl p-stack-lg" id="log-panel"></div>
+      <!-- OC -->
+      <div class="relative group cursor-pointer transition-all duration-300 bg-surface-container-lowest hover:bg-surface-container-low border border-outline-variant hover:border-primary rounded-xl p-8 flex flex-col items-center justify-center text-center shadow-sm" id="drop-oc">
+        <div class="w-14 h-14 rounded-xl bg-secondary-container border border-outline-variant flex items-center justify-center mb-4 text-on-secondary-container group-hover:scale-110 transition-transform duration-300 shadow-sm">
+          <span class="material-symbols-outlined text-[28px]">shopping_cart_checkout</span>
+        </div>
+        <h3 class="font-headline text-lg text-on-surface mb-2 font-medium">Orden de Compra (XLS, XLSX)</h3>
+        <p class="font-body text-xs text-on-surface-variant max-w-sm mb-4 leading-relaxed">
+          Arrastre la Orden de Compra o haga clic para explorar.
+        </p>
+        <button class="px-5 py-2.5 bg-surface-container-highest text-on-surface border border-outline-variant rounded-lg font-label-md hover:bg-primary hover:text-on-primary hover:border-primary transition-all shadow-sm" type="button">
+          Seleccionar Archivo
+        </button>
+        <input accept=".xls,.xlsx" class="absolute inset-0 opacity-0 cursor-pointer" id="file-oc" type="file">
+        <div class="hidden absolute inset-0 bg-surface-container-lowest rounded-xl p-6 flex items-center justify-between border border-tertiary/40" id="success-oc">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-tertiary-container/20 border border-tertiary/30 text-tertiary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]">description</span>
+            </div>
+            <div class="text-left">
+              <h4 class="font-headline text-sm text-on-surface font-medium" id="name-oc">archivo.xls</h4>
+              <p class="font-body text-[10px] text-on-surface-variant" id="meta-oc">— • Validado</p>
+            </div>
+          </div>
+          <button class="p-1 text-on-surface-variant hover:text-error rounded-full transition-colors" id="remove-oc" type="button">
+            <span class="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+      </div>
+    </div>
 
-<div class="glass-card rounded-xl p-stack-lg overflow-x-auto">
-<h3 class="font-headline-md text-[18px] font-bold text-on-surface mb-stack-sm">Vista previa</h3>
-<div class="overflow-x-auto">
-<table class="asn-preview w-full text-left border-collapse text-[12px]" id="preview-table"></table>
-</div>
-<p class="font-body-sm text-secondary text-[12px] mt-2" id="preview-note"></p>
-</div>
+    <div class="hidden text-xs font-body text-error bg-error-container border border-error/30 rounded-lg px-3 py-2" id="load-error"></div>
+  </section>
 
-<div class="flex justify-center sm:justify-start">
-<button id="download" class="bg-primary text-on-primary hover:bg-primary-container transition-all duration-300 px-8 py-4 rounded-lg font-label-md text-label-md shadow-sm flex items-center gap-2">
-<span class="material-symbols-outlined">download</span>
-                    Descargar archivo ASN
-                </button>
-</div>
-</div>
+  <!-- 02 Generación -->
+  <section class="flex flex-col space-y-4">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-8 h-8 rounded-full bg-primary-container text-white border border-primary-container flex items-center justify-center font-label-md font-bold">02</div>
+        <h2 class="font-headline text-2xl font-medium text-on-surface">Cruce y Generación</h2>
+      </div>
+      <div class="flex items-center space-x-1.5 bg-tertiary-container/15 border border-tertiary/30 text-tertiary px-3 py-1 rounded-full font-label-md text-xs font-semibold" id="status-badge">
+        <span class="material-symbols-outlined text-[14px]">hourglass_empty</span>
+        <span>PENDIENTE</span>
+      </div>
+    </div>
 
-<!-- Testimonial / Quote Block -->
-<div class="mt-section-gap glass-card p-stack-lg rounded-xl border-l-4 border-l-primary relative overflow-hidden">
-<span class="material-symbols-outlined absolute -top-4 -left-2 text-[120px] text-primary/10 rotate-180">format_quote</span>
-<div class="relative z-10 pl-6">
-<p class="font-headline-md text-[20px] italic text-on-surface-variant leading-relaxed">
-                    "La automatización del cruce de archivos ASN ha reducido los errores manuales en un 99%, optimizando nuestro flujo de despacho."
-                </p>
-<div class="mt-4 flex items-center gap-3">
-<div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center text-primary font-bold">OB</div>
-<div>
-<p class="font-label-md font-bold text-on-surface">Omar Bernales</p>
-<p class="font-body-sm text-secondary">Director de Logística</p>
-</div>
-</div>
-</div>
-</div>
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-8 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+      <div class="flex flex-col space-y-2">
+        <span class="font-label-md text-tertiary uppercase tracking-widest text-xs flex items-center gap-1.5 font-semibold">
+          <span class="material-symbols-outlined text-[14px]">verified</span> Motor Ejecutivo Listo
+        </span>
+        <p class="font-body text-sm text-on-surface-variant leading-relaxed max-w-xl" id="cta-hint">
+          Cargue ambos archivos para continuar.
+        </p>
+      </div>
+      <button class="px-6 py-3.5 bg-primary text-on-primary rounded-lg font-label-md tracking-wider uppercase font-semibold hover:opacity-90 transition-all flex items-center justify-center space-x-2 shadow-lg disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap" disabled id="generar" type="button">
+        <span class="material-symbols-outlined">auto_awesome</span>
+        <span>GENERAR ARCHIVO ASN</span>
+      </button>
+    </div>
+
+    <div class="hidden flex flex-col space-y-4" id="results">
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 shadow-sm flex flex-col space-y-2" id="log-panel"></div>
+
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm" id="preview-card">
+        <div class="px-6 py-4 border-b border-outline-variant">
+          <h3 class="font-headline text-lg text-on-surface font-medium">Vista Previa</h3>
+        </div>
+        <div class="overflow-auto max-h-[420px]">
+          <table class="w-full text-left border-separate border-spacing-0 text-xs font-body" id="preview-table"></table>
+        </div>
+        <p class="px-6 py-3 font-body text-xs text-on-surface-variant border-t border-outline-variant bg-surface-container-low" id="preview-note"></p>
+      </div>
+
+      <div class="hidden bg-surface-container-lowest border border-outline-variant rounded-xl p-8 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden" id="file-card">
+        <div class="absolute -right-16 -bottom-16 w-64 h-64 bg-primary/5 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="flex items-center space-x-5">
+          <div class="w-14 h-18 bg-surface-container border border-outline-variant rounded-xl flex flex-col items-center justify-center text-primary shadow-sm py-2 px-3">
+            <span class="material-symbols-outlined text-[28px]">table_view</span>
+            <span class="font-label-md mt-1 text-[9px] uppercase font-bold tracking-wider">XLSX</span>
+          </div>
+          <div class="flex flex-col space-y-1">
+            <span class="font-data-mono text-base text-on-surface font-bold" id="file-name"></span>
+            <p class="font-body text-xs text-on-surface-variant" id="file-meta"></p>
+            <div class="flex items-center space-x-3 pt-1 text-on-surface-variant text-[11px] font-medium">
+              <span class="flex items-center gap-1"><span class="w-1 h-1 rounded-full bg-tertiary"></span> <span id="file-rows">0</span> líneas</span>
+            </div>
+          </div>
+        </div>
+        <button class="px-5 py-2.5 bg-primary text-on-primary rounded-lg font-label-md font-semibold hover:opacity-95 transition-opacity flex items-center justify-center space-x-2 shadow-md z-10" id="download" type="button">
+          <span class="material-symbols-outlined text-[16px]">download</span><span>Descargar</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
 </div>
 </main>
-<!-- Footer -->
-<footer class="bg-surface-container-low mt-section-gap w-full border-t border-outline-variant py-8">
-<div class="max-w-container-max-width mx-auto px-margin-desktop text-center text-secondary font-body-sm">
-<p class="">Mientras el resto busca excusas para detenerse, yo solo veo escalones en su estancamiento; mi avance no es una opción, es una consecuencia inevitable de mi superioridad</p>
 </div>
-</footer>
 
 <script>
-const state = { lpnRows: null, ocRows: null };
+const state = { lpnRows: null, ocRows: null, outBlob: null, tipo: "centralizado" };
+
+function esc(s){
+  return String(s === null || s === undefined ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function formatBytes(bytes){
+  if (!bytes) return "0 KB";
+  const kb = bytes / 1024;
+  return kb < 1024 ? kb.toFixed(1) + " KB" : (kb / 1024).toFixed(2) + " MB";
+}
 
 // ---------- Lectura de archivos ----------
 function readWorkbook(file){
@@ -432,40 +328,156 @@ function parseFechaExpira(value){
 }
 function pad15(value){ return String(Math.trunc(Number(value))).padStart(15, "0"); }
 
-// ---------- Lógica de cruce ----------
-function construirFilas(lpnRows, ocRows, log){
+// ---------- Tipo de ASN ----------
+const TIPOS = {
+  centralizado: {
+    nombre: "Centralizado",
+    desc: "Cruce Detalle ↔ OC por EAN. Núm. ASN sale del DOCUMENTO (sin guion); Cód. tienda = 30000.",
+    construir: construirCentralizado,
+  },
+  consolidado: {
+    nombre: "Consolidado",
+    desc: "Detalle = Resumen de Empaque. Cruce con OC por EAN. Factor cont.: SALDO = unidades; CAJA MASTER = factor de empaque.",
+    construir: construirConsolidado,
+  },
+};
+state.tipo = "centralizado";
+
+function parseFechaFlexible(value){
+  if (value === null || value === undefined || value === "") return null;
+  if (value instanceof Date) return value;
+  if (typeof value === "number"){
+    if (value > 19000000 && value < 21000000) return parseFechaExpira(value); // yyyymmdd
+    return excelSerialToDate(value);
+  }
+  const s = String(value).trim();
+  let m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);           // dd/mm/yyyy
+  if (m) return new Date(Date.UTC(+m[3], +m[2]-1, +m[1]));
+  m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);                  // yyyy-mm-dd
+  if (m) return new Date(Date.UTC(+m[1], +m[2]-1, +m[3]));
+  if (/^\d{8}$/.test(s)) return parseFechaExpira(s);
+  return null;
+}
+function normEAN(v){
+  if (v === null || v === undefined || v === "") return "";
+  if (typeof v === "number") return String(Math.trunc(v));
+  return String(v).trim().replace(/\D/g, "");
+}
+
+// ---------- Lógica de cruce: CENTRALIZADO ----------
+function construirCentralizado(detRows, ocRows, log){
+  // Índice de la OC por código de barras
+  const ocPorEAN = new Map();
+  ocRows.forEach((oc, i) => {
+    const ean = normEAN(oc["Cod. barra"]);
+    if (!ean) return;
+    if (!ocPorEAN.has(ean)) ocPorEAN.set(ean, []);
+    ocPorEAN.get(ean).push(oc);
+  });
+  ocPorEAN.forEach((lst, ean) => {
+    if (lst.length > 1) log("warn", `Cod. barra ${ean} aparece ${lst.length} veces en la O/C; se usa la primera línea.`);
+  });
+
+  // Validar tipo de servicio de la OC
+  const tipos = new Set(ocRows.map(o => String(o["Tipo servicio:"] ?? "").trim().toLowerCase()).filter(Boolean));
+  if (tipos.size && ![...tipos].some(t => t.includes("central")))
+    log("warn", `La O/C indica Tipo servicio "${[...tipos].join(", ")}", que no parece Centralizado. Verifique que eligió el tipo correcto.`);
+
   const filas = [];
-  ocRows.forEach((oc, ocIdx) => {
-    const codOC = String(oc["Cod. O/C:"] ?? "").trim();
-    const tipoServicio = String(oc["Tipo servicio:"] ?? "").trim().toLowerCase();
-    const fechaEmision = toDate(oc["Fecha emision:"]);
-    const codSKU = oc["Cod. SKU:"];
-    const codBarra = Number(oc["Cod. barra"]);
+  const sinOC = new Set();
+  detRows.forEach(d => {
+    const ean = normEAN(d["EAN"]);
+    const oc = (ocPorEAN.get(ean) || [])[0];
+    if (!oc){ sinOC.add(ean); return; }
 
-    if (!tipoServicio.includes("central")){
-      log("warn", `Línea O/C #${ocIdx+1}: Tipo servicio "${oc["Tipo servicio:"]}" no es "Centralizado" — se omite (no se conoce la regla de Cód. tienda para este caso).`);
-      return;
-    }
-    const codTienda = 9990;
+    const documento = String(d["DOCUMENTO"] ?? "").trim();
+    const idx = documento.lastIndexOf("-");
+    const numASN = idx >= 0 ? documento.slice(idx + 1) : documento;   // "T001-0196" → "0196"
 
-    const coincidencias = lpnRows.filter(l => Number(l["Reference Number"]) === codBarra);
-    if (coincidencias.length === 0){
-      log("warn", `Línea O/C #${ocIdx+1} (Cod. barra ${codBarra}): sin coincidencias en el reporte LPN.`);
-    }
-
-    coincidencias.forEach(lpn => {
-      const pedidoSAP = String(lpn["Pedido_SAP"] ?? "").trim();
-      const numASN = pedidoSAP.includes("-") ? pedidoSAP.split("-").pop() : pedidoSAP;
-
-      filas.push({
-        A: codOC, B: numASN, C: fechaEmision, D: pad15(lpn["LPN"]), E: codTienda,
-        F: Number(codSKU), G: String(lpn["LOTE_CLI"] ?? "").trim(), H: parseFechaExpira(lpn["FECHA_EXPIRA"]),
-        I: Number(lpn["CANTIDAD_PEDIDA"]), J: Number(lpn["Reference Number"]), K: 0, L: pedidoSAP,
-        M: null, N: null, O: null,
-      });
+    filas.push({
+      A: String(oc["Cod. O/C:"] ?? "").trim(),
+      B: numASN,
+      C: toDate(oc["Fecha emision:"]),
+      D: String(d["LPN"] ?? "").trim(),
+      E: 30000,
+      F: Number(oc["Cod. SKU:"]),
+      G: String(d["LOTE"] ?? "").trim(),
+      H: parseFechaFlexible(d["EXPIRA"]),
+      I: Number(d["CANTIDAD"]),
+      J: ean,
+      K: 0,
+      L: documento,
+      M: null, N: null, O: null,
     });
   });
+  sinOC.forEach(ean => log("warn", `EAN ${ean || "(vacío)"} del Detalle no existe en la O/C — esas líneas se omiten.`));
   return filas;
+}
+
+// ---------- Lógica de cruce: CONSOLIDADO ----------
+function construirConsolidado(detRows, ocRows, log){
+  const req = ["PEDIDO","CODIGO","LOTE","EXPIRA","TIPO","TOTAL_UNIDADES","FACTOR_EMPAQUE"];
+  const faltan = detRows.length ? req.filter(c => !(c in detRows[0])) : [];
+  if (faltan.length){
+    log("warn", `El Detalle no tiene las columnas esperadas para Consolidado: ${faltan.join(", ")}. ¿Eligió el tipo correcto?`);
+    return [];
+  }
+  const ocPorEAN = new Map();
+  ocRows.forEach(oc => {
+    const ean = normEAN(oc["Cod. barra"]);
+    if (ean && !ocPorEAN.has(ean)) ocPorEAN.set(ean, oc);
+  });
+  const tipos = new Set(ocRows.map(o => String(o["Tipo servicio:"] ?? "").trim().toLowerCase()).filter(Boolean));
+  if ([...tipos].some(t => t.includes("central")))
+    log("warn", `La O/C indica Tipo servicio "${[...tipos].join(", ")}", que parece Centralizado. Verifique que eligió el tipo correcto.`);
+
+  const filas = [];
+  const sinOC = new Set();
+  const tipoRaro = new Set();
+  detRows.forEach(d => {
+    const ean = normEAN(d["CODIGO"]);            // "GY6978931643525" → "6978931643525"
+    const oc = ocPorEAN.get(ean);
+    if (!oc){ sinOC.add(ean); return; }
+
+    const pedido = String(d["PEDIDO"] ?? "").trim();
+    const idx = pedido.lastIndexOf("-");
+    const numASN = idx >= 0 ? pedido.slice(idx + 1) : pedido;   // "T001-0197" → "0197"
+    const unidades = Number(d["TOTAL_UNIDADES"]);
+    const tipo = String(d["TIPO"] ?? "").trim().toUpperCase();
+
+    let factor = null;
+    if (tipo === "SALDO") factor = unidades;
+    else if (tipo === "CAJA MASTER") factor = Number(d["FACTOR_EMPAQUE"]);
+    else tipoRaro.add(tipo || "(vacío)");
+
+    filas.push({
+      A: String(oc["Cod. O/C:"] ?? "").trim(),
+      B: numASN,
+      C: toDate(oc["Fecha emision:"]),
+      D: null,
+      E: 30000,
+      F: Number(oc["Cod. SKU:"]),
+      G: String(d["LOTE"] ?? "").trim(),
+      H: parseFechaFlexible(d["EXPIRA"]),
+      I: unidades,
+      J: ean,
+      K: factor,
+      L: pedido,
+      M: null, N: null, O: null,
+    });
+  });
+  sinOC.forEach(ean => log("warn", `EAN ${ean || "(vacío)"} del Detalle no existe en la O/C — esas líneas se omiten.`));
+  tipoRaro.forEach(t => log("warn", `TIPO "${t}" no reconocido (use SALDO o CAJA MASTER): Factor cont. quedó vacío en esas líneas.`));
+  return filas;
+}
+
+function construirFilas(detRows, ocRows, log){
+  const t = TIPOS[state.tipo];
+  if (!t.construir){
+    log("warn", `El tipo ${t.nombre} aún no está configurado.`);
+    return [];
+  }
+  return t.construir(detRows, ocRows, log);
 }
 
 // ---------- Construcción del xlsx de salida ----------
@@ -500,84 +512,95 @@ async function construirWorkbook(filas){
       cell.font = { name: "Century Gothic", size: 11 };
       if (k === "A") cell.numFmt = "@";
       if (k === "C" || k === "H") cell.numFmt = DATE_FMT;
-      if (k === "J") cell.numFmt = "0";
+      if (k === "J") cell.numFmt = "@";
     });
   });
 
   return wb;
 }
 
-async function descargarWorkbook(wb, nombre){
-  const buffer = await wb.xlsx.writeBuffer();
-  const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+function descargarBlob(blob, nombre){
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url; a.download = nombre;
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
-// ---------- Wiring de UI ----------
-function markStepDone(id){
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.classList.remove("opacity-60");
-  el.classList.add("done");
-  const dot = el.querySelector(".step-dot");
-  if (dot){
-    dot.classList.add("done");
-    dot.innerHTML = '<span class="material-symbols-outlined text-[16px]">check</span>';
-  }
+// ---------- UI ----------
+const generarBtn = document.getElementById("generar");
+const ctaHint = document.getElementById("cta-hint");
+const statusBadge = document.getElementById("status-badge");
+const results = document.getElementById("results");
+const loadError = document.getElementById("load-error");
+
+function setBadge(icon, text){
+  statusBadge.innerHTML = `<span class="material-symbols-outlined text-[14px]">${icon}</span><span>${text}</span>`;
+}
+function showLoadError(msg){ loadError.textContent = msg; loadError.classList.remove("hidden"); }
+function clearLoadError(){ loadError.textContent = ""; loadError.classList.add("hidden"); }
+
+function resetResults(){
+  results.classList.add("hidden");
+  state.outBlob = null;
+  setBadge("hourglass_empty", "PENDIENTE");
 }
 
-function wireUpload(dropId, btnId, inputId, statusId, stepId, stepMobileId, onLoaded){
-  const drop = document.getElementById(dropId);
-  const btn = document.getElementById(btnId);
-  const input = document.getElementById(inputId);
-  const status = document.getElementById(statusId);
+function checkReady(){
+  const ready = !!(state.lpnRows && state.ocRows);
+  if (ready) generarBtn.removeAttribute("disabled"); else generarBtn.setAttribute("disabled", "true");
+  ctaHint.textContent = ready
+    ? `Listo para generar (${TIPOS[state.tipo].nombre}). El cruce se hace por código de barras (EAN) entre el Detalle y la Orden de Compra.`
+    : "Cargue ambos archivos para continuar.";
+}
 
-  btn.addEventListener("click", () => input.click());
+function wireUpload(key, onLoaded, onRemoved){
+  const drop = document.getElementById("drop-" + key);
+  const input = document.getElementById("file-" + key);
+  const success = document.getElementById("success-" + key);
+  const nameEl = document.getElementById("name-" + key);
+  const metaEl = document.getElementById("meta-" + key);
+  const removeBtn = document.getElementById("remove-" + key);
+
   input.addEventListener("change", () => { if (input.files[0]) handleFile(input.files[0]); });
 
-  ["dragenter","dragover"].forEach(evt =>
-    drop.addEventListener(evt, e => { e.preventDefault(); drop.classList.add("drag-over"); }));
-  ["dragleave","drop"].forEach(evt =>
-    drop.addEventListener(evt, e => { e.preventDefault(); drop.classList.remove("drag-over"); }));
-  drop.addEventListener("drop", e => { if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+  drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("border-primary"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("border-primary"));
+  drop.addEventListener("drop", e => {
+    e.preventDefault();
+    drop.classList.remove("border-primary");
+    if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+  });
+
+  removeBtn.addEventListener("click", e => {
+    e.stopPropagation();
+    input.value = "";
+    success.classList.add("hidden");
+    onRemoved();
+    resetResults();
+    checkReady();
+  });
 
   async function handleFile(file){
-    status.innerHTML = `<span class="material-symbols-outlined text-[16px]">hourglass_top</span> Leyendo ${file.name}…`;
+    clearLoadError();
     try{
       const wb = await readWorkbook(file);
       const objects = sheetToObjects(wb);
-      status.classList.remove("italic", "text-secondary");
-      status.classList.add("text-primary", "font-semibold", "not-italic");
-      status.innerHTML = `<span class="material-symbols-outlined text-[16px]">check_circle</span> ${file.name} (${objects.length} filas)`;
-      drop.classList.add("file-ready");
-      markStepDone(stepId);
-      if (stepMobileId) markStepDone(stepMobileId);
+      nameEl.textContent = file.name;
+      metaEl.textContent = `${formatBytes(file.size)} • ${objects.length} filas • Validado`;
+      success.classList.remove("hidden");
       onLoaded(objects);
+      resetResults();
       checkReady();
     }catch(err){
-      status.classList.add("text-error");
-      status.innerHTML = `<span class="material-symbols-outlined text-[16px]">error</span> Error al leer el archivo: ${err.message}`;
+      showLoadError("No se pudo leer el archivo " + file.name + ": " + err.message);
+      input.value = "";
     }
   }
 }
 
-wireUpload("drop-lpn", "btn-lpn", "file-lpn", "status-lpn", "step-lpn", "step-lpn-mobile", rows => { state.lpnRows = rows; });
-wireUpload("drop-oc", "btn-oc", "file-oc", "status-oc", "step-oc", "step-oc-mobile", rows => { state.ocRows = rows; });
-
-const generarBtn = document.getElementById("generar");
-const ctaHint = document.getElementById("cta-hint");
-function checkReady(){
-  const ready = state.lpnRows && state.ocRows;
-  generarBtn.disabled = !ready;
-  generarBtn.classList.toggle("enabled", ready);
-  ctaHint.innerHTML = ready
-    ? '<span class="material-symbols-outlined text-[18px] text-primary">check_circle</span> Listo para generar'
-    : '<span class="material-symbols-outlined text-[18px] text-tertiary">hourglass_empty</span> Carga ambos archivos para continuar';
-}
+wireUpload("lpn", rows => { state.lpnRows = rows; }, () => { state.lpnRows = null; });
+wireUpload("oc",  rows => { state.ocRows = rows; },  () => { state.ocRows = null; });
 
 function logHTML(tag, msg){
   const styles = {
@@ -585,59 +608,77 @@ function logHTML(tag, msg){
     warn: "bg-error-container text-on-error-container",
     done: "bg-primary-fixed text-on-primary-fixed-variant",
   };
-  return `<div class="log-row"><span class="log-tag ${styles[tag] || styles.info}">${tag}</span><span class="font-body-sm text-body-sm text-on-surface">${msg}</span></div>`;
+  return `<div class="flex gap-2.5 items-start"><span class="shrink-0 mt-0.5 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${styles[tag] || styles.info}">${esc(tag)}</span><span class="font-body text-sm text-on-surface">${esc(msg)}</span></div>`;
 }
 
-document.getElementById("generar").addEventListener("click", async () => {
+function setTipo(t){
+  state.tipo = t;
+  document.querySelectorAll(".tipo-btn").forEach(b => b.classList.toggle("activo", b.dataset.tipo === t));
+  document.getElementById("tipo-desc").textContent = TIPOS[t].desc;
+  resetResults();
+  checkReady();
+}
+document.querySelectorAll(".tipo-btn").forEach(b => b.addEventListener("click", () => setTipo(b.dataset.tipo)));
+setTipo("centralizado");
+
+generarBtn.addEventListener("click", async () => {
   const logPanel = document.getElementById("log-panel");
   const previewTable = document.getElementById("preview-table");
   const previewNote = document.getElementById("preview-note");
-  const results = document.getElementById("results");
-  const downloadBtn = document.getElementById("download");
+  const previewCard = document.getElementById("preview-card");
+  const fileCard = document.getElementById("file-card");
 
   logPanel.innerHTML = "";
   previewTable.innerHTML = "";
   previewNote.textContent = "";
-  results.classList.remove("show");
+  fileCard.classList.add("hidden");
 
   const logEntries = [];
   const filas = construirFilas(state.lpnRows, state.ocRows, (tag, msg) => logEntries.push({tag, msg}));
 
   if (filas.length === 0){
-    logEntries.push({tag: "warn", msg: "No se generó ninguna fila. Revisa que los códigos de barra coincidan entre ambos archivos."});
+    logEntries.push({tag: "warn", msg: "No se generó ninguna fila. Revisa el tipo de ASN y que los códigos de barra coincidan entre ambos archivos."});
   } else {
     logEntries.push({tag: "done", msg: `${filas.length} fila(s) generada(s) correctamente.`});
   }
   logPanel.innerHTML = logEntries.map(e => logHTML(e.tag, e.msg)).join("");
-  results.classList.add("show");
+  results.classList.remove("hidden");
 
   if (filas.length === 0){
-    downloadBtn.style.display = "none";
+    previewCard.classList.add("hidden");
+    setBadge("error", "SIN RESULTADOS");
     return;
   }
-  downloadBtn.style.display = "flex";
+  previewCard.classList.remove("hidden");
 
-  const thead = "<thead><tr>" + HEADERS.map(h=>`<th class="px-3 py-2 font-semibold whitespace-nowrap">${h}</th>`).join("") + "</tr></thead>";
+  const thead = "<thead><tr>" + HEADERS.map(h =>
+    `<th class="p-2 font-semibold whitespace-nowrap sticky top-0 z-10 bg-surface-container-low text-on-surface-variant border-b border-outline-variant">${esc(h)}</th>`).join("") + "</tr></thead>";
   const bodyRows = filas.slice(0, 8).map(f => {
-    return "<tr>" + KEYS.map(k => {
+    return '<tr class="hover:bg-surface-variant/10">' + KEYS.map(k => {
       let v = f[k];
       if (v instanceof Date) v = v.toISOString().slice(0,10);
-      return `<td class="px-3 py-2 border-b border-outline-variant/40 whitespace-nowrap font-data-mono">${v ?? ""}</td>`;
+      return `<td class="p-2 whitespace-nowrap font-data-mono border-b border-surface-variant">${esc(v ?? "")}</td>`;
     }).join("") + "</tr>";
   }).join("");
-  previewTable.innerHTML = thead + "<tbody>" + bodyRows + "</tbody>";
-  if (filas.length > 8){
-    previewNote.textContent = `Mostrando 8 de ${filas.length} filas. El archivo descargado incluye todas.`;
-  }
+  previewTable.innerHTML = thead + '<tbody class="text-on-surface">' + bodyRows + "</tbody>";
+  previewNote.textContent = filas.length > 8
+    ? `Mostrando 8 de ${filas.length} filas. El archivo descargado incluye todas.`
+    : `${filas.length} fila(s) en total.`;
 
   const wb = await construirWorkbook(filas);
-  const fecha = new Date().toISOString().slice(0,10);
-  const nombreArchivo = `KP_FORMATO_ASN_${fecha}.xlsx`;
-  downloadBtn.onclick = () => descargarWorkbook(wb, nombreArchivo);
+  const buffer = await wb.xlsx.writeBuffer();
+  const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+  state.outBlob = blob;
 
-  markStepDone("step-generate");
-  markStepDone("step-generate-mobile");
+  const now = new Date();
+  const nombreArchivo = `KP_FORMATO_ASN_${TIPOS[state.tipo].nombre.toUpperCase()}_${now.toISOString().slice(0,10)}.xlsx`;
+  document.getElementById("file-name").textContent = nombreArchivo;
+  document.getElementById("file-meta").textContent = `Generado el ${now.toLocaleDateString("es-PE", { day: "2-digit", month: "short", year: "numeric" })} ${now.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" })} • ${formatBytes(blob.size)}`;
+  document.getElementById("file-rows").textContent = filas.length;
+  document.getElementById("download").onclick = () => descargarBlob(blob, nombreArchivo);
+  fileCard.classList.remove("hidden");
+  setBadge("check_circle", "LISTO PARA DESCARGAR");
 });
 </script>
-
-</body></html>
+</body>
+</html>
